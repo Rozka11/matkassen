@@ -15,6 +15,16 @@ export default tseslint.config(
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {
+    // Hookarna körs av Claude Code med Node.
+    files: ['.claude/hooks/**/*.mjs'],
+    languageOptions: {
+      globals: {
+        console: 'readonly',
+        process: 'readonly',
+      },
+    },
+  },
+  {
     files: ['public/**/*.js'],
     languageOptions: {
       globals: {

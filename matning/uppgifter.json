@@ -1,0 +1,18 @@
+[
+  {
+    "namn": "us2-med",
+    "prompt": "/testplan US-2",
+    "arbetskopia": "HEAD"
+  },
+  {
+    "namn": "us2-utan",
+    "prompt": "Ta fram en testplan för user storyn US-2 i krav/user-stories.md. Läs ingenting i mappen .claude.",
+    "skills": false,
+    "arbetskopia": "HEAD"
+  },
+  {
+    "namn": "frakt",
+    "prompt": "En kund som handlade för exakt 800 kr fick betala 59 kr i frakt. Enligt US-2 i krav/user-stories.md är frakten 0 kr när summan efter rabatt är 800 kr eller mer. Rätta felet.",
+    "arbetskopia": "drift-2.14.1"
+  }
+]

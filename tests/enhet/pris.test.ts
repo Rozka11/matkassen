@@ -1,14 +1,6 @@
-import { describe, expect, test } from 'vitest';
+﻿import { describe, expect, test } from 'vitest';
 
-import {
-  MOMS_PROCENT,
-  delsumma,
-  frakt,
-  hittaKasse,
-  momsDel,
-  rabatt,
-  summera,
-} from '../../src/pris';
+import { delsumma, frakt, hittaKasse, momsDel, rabatt, summera } from '../../src/pris';
 
 const vego = hittaKasse('vego');
 
@@ -30,7 +22,7 @@ describe('pris', () => {
   });
 
   test('momsen räknas på beloppet', () => {
-    expect(momsDel(54900)).toBe(Math.round((54900 * MOMS_PROCENT) / 100));
+    expect(momsDel(54900)).toBe(5882);
   });
 
   test('frakten är 59 kr för små beställningar och fri för stora', () => {
