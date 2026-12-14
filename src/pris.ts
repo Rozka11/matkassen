@@ -44,7 +44,7 @@ export function rabatt(summaOre: number, procent: number): number {
 
 /** Frakt för en beställning, räknad på summan efter rabatt. */
 export function frakt(summaEfterRabattOre: number): number {
-  if (summaEfterRabattOre >= FRI_FRAKT_FRAN_ORE) {
+  if (summaEfterRabattOre > FRI_FRAKT_FRAN_ORE) {
     return 0;
   }
   return FRAKT_ORE;
