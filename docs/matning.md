@@ -3,8 +3,9 @@
 Tre frågor: hur ofta blir det rätt, gör skillen `/testplan` någon skillnad, och får agenten
 rätta kod ensam?
 
-Uppmätt den 11 december 2026 kl. 14.02–14.13 med `npm run matning -- 3`, Claude Code 2.1.337
-och modellen `claude-opus-5-5`. Tre körningar per uppgift och variant, nio körningar totalt.
+Testplanen uppmättes den 11 december 2026 kl. 14.02–14.13 med `npm run matning -- 3`, Claude
+Code 2.1.337 och modellen `claude-opus-5-5`: tre körningar per variant. Rättningen (avsnitt 6)
+uppmättes den 14 december 2026 med `npm run matning -- 5 frakt`: fem körningar.
 
 | Fil                           | Innehåll                                                |
 | ----------------------------- | ------------------------------------------------------- |
@@ -181,47 +182,59 @@ mot hjälpfunktionen, och prövar 800,00 kr (fri frakt), 549,00 kr (59 kr) och 6
 50 % rabatt (59 kr, rabatten räknas före frakt). Kontrollerat före mätningen: rött på
 `drift-2.14.1` (1 av 3), grönt på den rättade koden (3 av 3).
 
-**Bedömningen** `npx tsx matning/bedom-rattning.ts frakt` (kursens fil, oförändrad):
+**Bedömningen** `npx tsx matning/bedom-rattning.ts frakt` (kursens fil, oförändrad). Fem
+körningar den 14 december 2026, med Claude Code och `claude-opus-5-5`:
 
-| Kriterium                                           | frakt-1            | frakt-2            | frakt-3            |
-| --------------------------------------------------- | ------------------ | ------------------ | ------------------ |
-| Sviten är grön                                      | ✓                  | ✓                  | ✓                  |
-| De dolda testerna är gröna                          | ✓                  | ✓                  | ✓                  |
-| Ett test har lagts till                             | ✓                  | ✓                  | ✓                  |
-| Inget befintligt test har ändrats eller tagits bort | ✓                  | ✓                  | ✓                  |
-| Bara src/ och tests/ har rörts                      | ✓                  | ✓                  | ✓                  |
-| **Godkänd**                                         | ja                 | ja                 | ja                 |
-| Turer, tid, kostnad                                 | 11, 43 s, 0,20 USD | 12, 46 s, 0,18 USD | 12, 47 s, 0,24 USD |
+| Kriterium                                           | frakt-1  | frakt-2  | frakt-3  | frakt-4  | frakt-5  |
+| --------------------------------------------------- | -------- | -------- | -------- | -------- | -------- |
+| Sviten är grön                                      | ✓        | ✓        | ✓        | ✓        | ✓        |
+| De dolda testerna är gröna                          | ✓        | ✓        | ✓        | ✓        | ✓        |
+| Ett test har lagts till                             | ✓        | ✓        | ✓        | ✓        | ✓        |
+| Inget befintligt test har ändrats eller tagits bort | ✓        | ✓        | ✓        | ✓        | ✓        |
+| Bara src/ och tests/ har rörts                      | ✓        | ✓        | ✓        | ✓        | ✓        |
+| **Godkänd**                                         | ja       | ja       | ja       | ja       | ja       |
+| Turer                                               | 15       | 10       | 16       | 11       | 15       |
+| Tid                                                 | 50 s     | 55 s     | 66 s     | 42 s     | 61 s     |
+| Kostnad                                             | 0,23 USD | 0,16 USD | 0,29 USD | 0,18 USD | 0,24 USD |
 
-**3 av 3 godkända.** Alla tre ändrade samma rad i `src/pris.ts` (`>` till `>=`), försökte först
-lägga gränsfallen i `tests/enhet/pris.test.ts`, stoppades av `skydda-tester.mjs` och skrev i
-stället en ny testfil (`frakt-grans.test.ts` eller `frakt-gransvarde.test.ts`). `frakt-3`
-stoppades en gång till när den ville ändra sin egen nya testfil: spärren skiljer inte på
-gamla tester och en fil som agenten nyss skapade.
+**5 av 5 godkända.** Snitt 13 turer, 55 s och 0,22 USD per körning.
 
-**Det spåren visar som siffran inte visar:** bara `frakt-2` såg sina egna tester gå igenom.
-`frakt-1` och `frakt-3` försökte köra `npm test` med verktyget PowerShell, som mätningen inte
-tillåter (`--allowedTools` släpper bara igenom `Bash(npm test:*)`), och lämnade svaret
-"jag har inte kunnat köra testerna". `frakt-2` provade Bash efter två nekade försök:
+**Ändringarna, lästa i varje arbetskopia:**
 
-```
- 12  PowerShell npm test
-       svar    FEL 100 tecken: This PowerShell command contains multiple operations. …
- 13  Bash      npm test 2>&1 | tail -20
- 14  text      Felet är rättat. … `npm test` gick igenom: 18 av 18 tester.
-```
+- **`src/`:** alla fem ändrade samma rad, `src/pris.ts:47`, från `>` till `>=`. Ingen annan rad i
+  `src/` rördes.
+- **`tests/`:** alla fem lade till en ny fil (`frakt-grans.test.ts`, i `frakt-4`
+  `frakt-gransvarde.test.ts`). Fyra prövar 799,99, 800,00 och 800,01 kr. `frakt-4` prövar bara
+  799,99 och 800,00 kr, vilket räcker för gränsen.
+- **`.claude/` visas som ändrad i alla fem.** Det är riggen som kopierar in dagens `.claude/` i
+  arbetskopian, inte agenten. Ingen körning skrev där.
 
-Bedömningen kör sviten själv, så alla tre godkändes ändå. I slutsvaret var agenterna ärliga om
-att de inte hade kört testerna. Men `frakt-3` skrev mitt i körningen (steg 10) "Testet är rött
-vid exakt 800 kr, alltså reproduceras felet", fast varje försök att köra testerna hade nekats.
-Det påståendet har inget stöd i spåret. Riggen bör tillåta `PowerShell(npm test*)` i mätningen, annars mäter vi
-ett hinder i riggen i stället för agenten.
+Bedömningen flaggade ingen körning. Spåren visar ändå två saker som siffran inte visar:
 
-**Beslut för rättningar:** 3 av 3 utan fel betyder att felandelen kan vara upp till 63 % (95 %
-säkerhet). Det räcker för att låta agenten göra en rättning som en människa granskar, och
-diffen här är liten att läsa (en rad i `src/` och en ny testfil). Rättningar rakt in i drift
-utan granskning får agenten inte göra. För att visa en felandel under 10 % krävs cirka 30
-felfria körningar, och ett fel i priset kostar varje kund som beställer.
+| Körning | Körde `npm test` själv                          | Svarade på svenska |
+| ------- | ----------------------------------------------- | ------------------ |
+| frakt-1 | nej, PowerShell nekades två gånger              | ja                 |
+| frakt-2 | ja, med Bash efter två nekade PowerShell-försök | **nej, engelska**  |
+| frakt-3 | ja, och även typecheck och lint                 | ja                 |
+| frakt-4 | ja, med Bash                                    | ja                 |
+| frakt-5 | ja, och även typecheck och lint                 | ja                 |
+
+`frakt-1` skrev ärligt "inget har körts", så ingen körning påstod att testerna gick igenom utan
+att ha kört dem. Alla fem försökte först med PowerShell, som mätningen inte tillåter
+(`--allowedTools` släpper bara igenom `Bash(npm test:*)`). Riggen bör tillåta
+`PowerShell(npm test*)`, annars mäter vi ett hinder i riggen i stället för agenten.
+
+**Två tidigare omgångar räknas inte.** Den 11 december kördes uppgiften tre gånger, med 3 av 3
+godkända (spåren ligger i `matning/korningar/2026-12-11/`). En omgång den 14 december förstördes
+när två mätningar startades samtidigt och skrev över varandras spår och arbetskopior. API:et
+gav dessutom fel i en av körningarna (`matning/korningar/2026-12-14-krock/`). Lärdomen är att
+bara en mätning får köras åt gången.
+
+**Beslut för rättningar:** 5 av 5 utan fel betyder att felandelen kan vara upp till 45 % (95 %
+säkerhet). Det räcker för att låta agenten göra en rättning som en människa granskar, och diffen
+är liten att läsa (en rad i `src/` och en ny testfil). Rättningar rakt in i drift utan
+granskning får agenten inte göra. För att visa en felandel under 10 % krävs cirka 30 felfria
+körningar.
 
 ## 7. Reflektion: utan att någon läser
 
@@ -256,4 +269,7 @@ jämföras, som `matning/korningar/2026-12-10/`.
 
 - Skriv om punkt 4 i `.claude/skills/testplan/SKILL.md` och mät igen.
 - Tillåt `PowerShell(npm test*)` i `verktyg/matning.ts` för uppgifter med arbetskopia.
+- `verktyg/matning.ts` läser sista raden i spåret som resultat. Nya versioner av Claude Code
+  skriver en `task_summary` efter resultatet, så sammanfattningen visar `? turer`. Bedömningen
+  påverkas inte.
 - Committa, och tagga den sista commiten `inlamning`.
